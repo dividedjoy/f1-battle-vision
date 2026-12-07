@@ -1,0 +1,100 @@
+{
+  "season_2021_tv": {
+    "images": 297,
+    "cars": 513,
+    "yolo_gp": {
+      "car_AP50": 0.4322,
+      "team_mAP50": 0.1284,
+      "team_mAP50_big4": 0.2072,
+      "team_AP50": {
+        "alpine": 0.0136,
+        "astonmartin": 0.0625,
+        "ferrari": 0.1056,
+        "haas": 0.0321,
+        "mclaren": 0.4989,
+        "mercedes": 0.1299,
+        "redbull": 0.0942,
+        "williams": 0.0904
+      }
+    },
+    "yolo_random": {
+      "car_AP50": 0.4461,
+      "team_mAP50": 0.1806,
+      "team_mAP50_big4": 0.3012,
+      "team_AP50": {
+        "alpine": 0.0654,
+        "astonmartin": 0.0401,
+        "ferrari": 0.2488,
+        "haas": 0.0712,
+        "mclaren": 0.4759,
+        "mercedes": 0.203,
+        "redbull": 0.277,
+        "williams": 0.0633
+      }
+    },
+    "owlv2_clip": {
+      "car_AP50": 0.6923,
+      "team_mAP50": 0.2603,
+      "team_mAP50_big4": 0.3828,
+      "team_AP50": {
+        "alpine": 0.1338,
+        "astonmartin": 0.0722,
+        "ferrari": 0.5285,
+        "haas": 0.2148,
+        "mclaren": 0.3878,
+        "mercedes": 0.1193,
+        "redbull": 0.4955,
+        "williams": 0.1304
+      }
+    }
+  },
+  "season_2023_press": {
+    "images": 79,
+    "cars": 232,
+    "yolo_gp": {
+      "car_AP50": 0.7759,
+      "team_mAP50": 0.5307,
+      "team_mAP50_big4": 0.5704,
+      "team_AP50": {
+        "alpine": 0.041,
+        "astonmartin": 0.5587,
+        "ferrari": 0.7405,
+        "haas": 0.6711,
+        "mclaren": 0.5718,
+        "mercedes": 0.4068,
+        "redbull": 0.5625,
+        "williams": 0.6933
+      }
+    },
+    "yolo_random": {
+      "car_AP50": 0.8377,
+      "team_mAP50": 0.6038,
+      "team_mAP50_big4": 0.7299,
+      "team_AP50": {
+        "alpine": 0.0967,
+        "astonmartin": 0.5117,
+        "ferrari": 0.869,
+        "haas": 0.6547,
+        "mclaren": 0.8516,
+        "mercedes": 0.4237,
+        "redbull": 0.7754,
+        "williams": 0.6473
+      }
+    },
+    "owlv2_clip": {
+      "car_AP50": 0.8859,
+      "team_mAP50": 0.4703,
+      "team_mAP50_big4": 0.5133,
+      "team_AP50": {
+        "alpine": 0.1925,
+        "astonmartin": 0.5149,
+        "ferrari": 0.5238,
+        "haas": 0.3936,
+        "mclaren": 0.7743,
+        "mercedes": 0.3486,
+        "redbull": 0.4067,
+        "williams": 0.6077
+      }
+    }
+  }
+}

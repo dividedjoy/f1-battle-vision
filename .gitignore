@@ -1,0 +1,51 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+cache/
+
+# large or licensed artefacts: never committed (see README for how to get them)
+weights/
+*.pt
+outputs/
+dist/
+tools/
+samples/
+*.mp4
+*.mov
+*.zip
+*.npy
+ui/fonts/
+
+# datasets: only the small, self-made parts are versioned
+datasets/*
+!datasets/clips/
+datasets/clips/*
+!datasets/clips/README.md
+!datasets/clips/clips.csv
+!datasets/clips/2025_*/
+datasets/clips/2025_*/*
+!datasets/clips/2025_*/*_gt.csv
+!datasets/clips/2025_*/openf1/
+!datasets/telemetry/
+datasets/telemetry/*
+!datasets/telemetry/align_clip_to_timing.py
+!datasets/telemetry/build_clip_gt.py
+
+# training runs: keep the metrics, curves and args, not the checkpoints or batch mosaics
+runs/detect/
+runs/*/weights/
+runs/*/train_batch*.jpg
+runs/*.log
+runs/eval_split_comparison/
+
+# course hand-ins (submitted separately)
+proposal/
+progress_update/
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+runs/*.jsonl

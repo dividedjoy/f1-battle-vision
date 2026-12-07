@@ -1,0 +1,79 @@
+{
+  "leak_share_test_frames_with_train_neighbour_pm3": {
+    "random_test_vs_random_train": 0.893,
+    "austria_vs_random_train": 0.959,
+    "austria_vs_gp_train": 0.0
+  },
+  "random_split_test": {
+    "yolo_gp_split": {
+      "mAP50": 0.9218,
+      "mAP50_95": 0.7126
+    },
+    "yolo_random_split": {
+      "mAP50": 0.9244,
+      "mAP50_95": 0.6935
+    }
+  },
+  "austria_gp_test": {
+    "yolo_gp_split": {
+      "mAP50": 0.7021,
+      "mAP50_95": 0.466
+    },
+    "yolo_random_split": {
+      "mAP50": 0.9156,
+      "mAP50_95": 0.7167
+    }
+  },
+  "cross_season_2021_big4_tv": {
+    "boxes": 276,
+    "teams": [
+      "ferrari",
+      "mclaren",
+      "mercedes",
+      "redbull"
+    ],
+    "yolo_gp_split": {
+      "accuracy": 0.1703,
+      "macro_f1": 0.3109,
+      "missed": 169
+    },
+    "yolo_random_split": {
+      "accuracy": 0.2355,
+      "macro_f1": 0.3584,
+      "missed": 161
+    },
+    "clip_zero_shot": {
+      "accuracy": 0.692,
+      "macro_f1": 0.6585,
+      "missed": 0
+    }
+  },
+  "cross_season_2023_8teams_press": {
+    "boxes": 192,
+    "teams": [
+      "alpine",
+      "astonmartin",
+      "ferrari",
+      "haas",
+      "mclaren",
+      "mercedes",
+      "redbull",
+      "williams"
+    ],
+    "yolo_gp_split": {
+      "accuracy": 0.5208,
+      "macro_f1": 0.5616,
+      "missed": 48
+    },
+    "yolo_random_split": {
+      "accuracy": 0.6146,
+      "macro_f1": 0.6608,
+      "missed": 37
+    },
+    "clip_zero_shot": {
+      "accuracy": 0.6615,
+      "macro_f1": 0.6543,
+      "missed": 0
+    }
+  }
+}

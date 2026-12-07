@@ -1,0 +1,17 @@
+# Python 3.13 (also tested: macOS 15 / Apple M-series, MPS). Versions are the ones the reported results were produced with.
+# System tools: ffmpeg (video working copy, annotated video); tesseract only for building new clip ground truth.
+torch==2.9.0
+torchvision==0.24.0
+ultralytics==8.4.203        # YOLO11s fine-tuning and inference
+transformers==5.22.1        # OWLv2 zero-shot detector (baseline)
+open_clip_torch==4.2.1      # CLIP ViT-B/32 zero-shot team classifier (baseline)
+opencv-python==5.0.0.93
+numpy==2.5.4
+scipy==1.16.3
+pandas==2.3.3
+matplotlib==3.11.2
+pillow==12.0.0
+lap==0.5.14
+fastapi==0.162.0            # web app
+uvicorn==0.54.0
+python-multipart==0.0.33

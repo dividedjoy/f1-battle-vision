@@ -1,0 +1,42 @@
+{
+  "detection_test_austria": {
+    "mAP50": 0.7021362832450729,
+    "mAP50_95": 0.46599686565664783,
+    "AP50_per_team": {
+      "alpine": 0.6413067924074456,
+      "astonmartin": 0.6048735713001423,
+      "ferrari": 0.8689324317726111,
+      "haas": 0.6261605454362558,
+      "kick": 0.7043233387842982,
+      "mclaren": 0.8361531408002687,
+      "mercedes": 0.6321300612136772,
+      "racingbulls": 0.8687505916615496,
+      "redbull": 0.5547755651055638,
+      "williams": 0.6839567939689177
+    }
+  },
+  "team_per_box_test_austria": {
+    "boxes": 637,
+    "yolo": {
+      "accuracy": 0.6436420722135008,
+      "macro_f1": 0.7008391357772777,
+      "missed": 140
+    },
+    "clip_zero_shot": {
+      "accuracy": 0.640502354788069,
+      "macro_f1": 0.5934450533384196
+    }
+  },
+  "team_per_box_cross_season_2021_big4": {
+    "boxes": 276,
+    "yolo": {
+      "accuracy": 0.17028985507246377,
+      "macro_f1": 0.31085132923633285,
+      "missed": 169
+    },
+    "clip_zero_shot": {
+      "accuracy": 0.6920289855072463,
+      "macro_f1": 0.6584872889340401
+    }
+  }
+}

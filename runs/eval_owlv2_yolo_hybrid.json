@@ -1,0 +1,222 @@
+{
+  "austria_2025_gp_test": {
+    "images": 146,
+    "owlv2_clip": {
+      "car_AP50": 0.8022,
+      "team_mAP50": 0.3986,
+      "team_mAP50_big4": 0.469,
+      "team_AP50": {
+        "alpine": 0.5988,
+        "astonmartin": 0.2817,
+        "ferrari": 0.596,
+        "haas": 0.0682,
+        "kick": 0.5542,
+        "mclaren": 0.8168,
+        "mercedes": 0.1191,
+        "racingbulls": 0.0093,
+        "redbull": 0.3442,
+        "williams": 0.5979
+      }
+    },
+    "owlv2_yolo_gp_match": {
+      "car_AP50": 0.8022,
+      "team_mAP50": 0.5538,
+      "team_mAP50_big4": 0.5768,
+      "team_AP50": {
+        "alpine": 0.5548,
+        "astonmartin": 0.4469,
+        "ferrari": 0.8244,
+        "haas": 0.3705,
+        "kick": 0.5828,
+        "mclaren": 0.6819,
+        "mercedes": 0.4159,
+        "racingbulls": 0.7106,
+        "redbull": 0.3852,
+        "williams": 0.5655
+      },
+      "clip_fallback_share": 0.853
+    },
+    "owlv2_yolo_gp_crop": {
+      "car_AP50": 0.8022,
+      "team_mAP50": 0.2681,
+      "team_mAP50_big4": 0.2943,
+      "team_AP50": {
+        "alpine": 0.2519,
+        "astonmartin": 0.271,
+        "ferrari": 0.3691,
+        "haas": 0.0283,
+        "kick": 0.4886,
+        "mclaren": 0.4626,
+        "mercedes": 0.0221,
+        "racingbulls": 0.0699,
+        "redbull": 0.3233,
+        "williams": 0.3943
+      },
+      "clip_fallback_share": 0.679
+    }
+  },
+  "season_2021_tv": {
+    "images": 297,
+    "owlv2_clip": {
+      "car_AP50": 0.6923,
+      "team_mAP50": 0.2603,
+      "team_mAP50_big4": 0.3828,
+      "team_AP50": {
+        "alpine": 0.1338,
+        "astonmartin": 0.0722,
+        "ferrari": 0.5285,
+        "haas": 0.2148,
+        "mclaren": 0.3878,
+        "mercedes": 0.1193,
+        "redbull": 0.4955,
+        "williams": 0.1304
+      }
+    },
+    "owlv2_yolo_gp_match": {
+      "car_AP50": 0.6923,
+      "team_mAP50": 0.1173,
+      "team_mAP50_big4": 0.17,
+      "team_AP50": {
+        "alpine": 0.0016,
+        "astonmartin": 0.0773,
+        "ferrari": 0.0733,
+        "haas": 0.0765,
+        "mclaren": 0.3598,
+        "mercedes": 0.1998,
+        "redbull": 0.0471,
+        "williams": 0.1027
+      },
+      "clip_fallback_share": 0.88
+    },
+    "owlv2_yolo_gp_crop": {
+      "car_AP50": 0.6923,
+      "team_mAP50": 0.0982,
+      "team_mAP50_big4": 0.1052,
+      "team_AP50": {
+        "alpine": 0.0298,
+        "astonmartin": 0.0682,
+        "ferrari": 0.1211,
+        "haas": 0.1302,
+        "mclaren": 0.1537,
+        "mercedes": 0.042,
+        "redbull": 0.1041,
+        "williams": 0.1366
+      },
+      "clip_fallback_share": 0.63
+    },
+    "owlv2_yolo_random_match": {
+      "car_AP50": 0.6923,
+      "team_mAP50": 0.1496,
+      "team_mAP50_big4": 0.198,
+      "team_AP50": {
+        "alpine": 0.0552,
+        "astonmartin": 0.0987,
+        "ferrari": 0.1676,
+        "haas": 0.1324,
+        "mclaren": 0.1716,
+        "mercedes": 0.2441,
+        "redbull": 0.2085,
+        "williams": 0.1184
+      },
+      "clip_fallback_share": 0.894
+    },
+    "owlv2_yolo_random_crop": {
+      "car_AP50": 0.6923,
+      "team_mAP50": 0.0812,
+      "team_mAP50_big4": 0.1064,
+      "team_AP50": {
+        "alpine": 0.0194,
+        "astonmartin": 0.05,
+        "ferrari": 0.09,
+        "haas": 0.0439,
+        "mclaren": 0.2417,
+        "mercedes": 0.0109,
+        "redbull": 0.083,
+        "williams": 0.1104
+      },
+      "clip_fallback_share": 0.536
+    }
+  },
+  "season_2023_press": {
+    "images": 79,
+    "owlv2_clip": {
+      "car_AP50": 0.8859,
+      "team_mAP50": 0.4703,
+      "team_mAP50_big4": 0.5133,
+      "team_AP50": {
+        "alpine": 0.1925,
+        "astonmartin": 0.5149,
+        "ferrari": 0.5238,
+        "haas": 0.3936,
+        "mclaren": 0.7743,
+        "mercedes": 0.3486,
+        "redbull": 0.4067,
+        "williams": 0.6077
+      }
+    },
+    "owlv2_yolo_gp_match": {
+      "car_AP50": 0.8859,
+      "team_mAP50": 0.4264,
+      "team_mAP50_big4": 0.4263,
+      "team_AP50": {
+        "alpine": 0.0005,
+        "astonmartin": 0.4471,
+        "ferrari": 0.7069,
+        "haas": 0.5912,
+        "mclaren": 0.4465,
+        "mercedes": 0.3287,
+        "redbull": 0.2229,
+        "williams": 0.6672
+      },
+      "clip_fallback_share": 0.82
+    },
+    "owlv2_yolo_gp_crop": {
+      "car_AP50": 0.8859,
+      "team_mAP50": 0.31,
+      "team_mAP50_big4": 0.2981,
+      "team_AP50": {
+        "alpine": 0.0652,
+        "astonmartin": 0.2796,
+        "ferrari": 0.4026,
+        "haas": 0.3778,
+        "mclaren": 0.4675,
+        "mercedes": 0.1311,
+        "redbull": 0.1912,
+        "williams": 0.5653
+      },
+      "clip_fallback_share": 0.611
+    },
+    "owlv2_yolo_random_match": {
+      "car_AP50": 0.8859,
+      "team_mAP50": 0.4763,
+      "team_mAP50_big4": 0.5477,
+      "team_AP50": {
+        "alpine": 0.1025,
+        "astonmartin": 0.388,
+        "ferrari": 0.668,
+        "haas": 0.5017,
+        "mclaren": 0.65,
+        "mercedes": 0.3576,
+        "redbull": 0.5154,
+        "williams": 0.6271
+      },
+      "clip_fallback_share": 0.82
+    },
+    "owlv2_yolo_random_crop": {
+      "car_AP50": 0.8859,
+      "team_mAP50": 0.2214,
+      "team_mAP50_big4": 0.1808,
+      "team_AP50": {
+        "alpine": 0.0543,
+        "astonmartin": 0.5123,
+        "ferrari": 0.0931,
+        "haas": 0.0673,
+        "mclaren": 0.427,
+        "mercedes": 0.1694,
+        "redbull": 0.0336,
+        "williams": 0.4143
+      },
+      "clip_fallback_share": 0.522
+    }
+  }
+}

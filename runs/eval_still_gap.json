@@ -1,0 +1,50 @@
+{
+ "model": "yolo_gp",
+ "step": 5,
+ "car_length_m": 5.63,
+ "frames": 427,
+ "mae_m": 2.52,
+ "bias_m": 0.062,
+ "per_clip": {
+  "2025_AZE_L22_ANT_LAW": {
+   "frames": 74,
+   "mae_m": 2.718,
+   "bias_m": 1.375
+  },
+  "2025_AZE_L6_LEC_NOR": {
+   "frames": 1,
+   "mae_m": 0.064,
+   "bias_m": -0.064
+  },
+  "2025_BEL_L5_PIA_NOR": {
+   "frames": 42,
+   "mae_m": 3.88,
+   "bias_m": 1.478
+  },
+  "2025_BRA_L13_VER_HAM": {
+   "frames": 45,
+   "mae_m": 3.588,
+   "bias_m": -3.374
+  },
+  "2025_CHN_L40_GAS_BEA": {
+   "frames": 136,
+   "mae_m": 1.971,
+   "bias_m": 0.135
+  },
+  "2025_EMI_L11_RUS_NOR": {
+   "frames": 45,
+   "mae_m": 2.407,
+   "bias_m": -2.287
+  },
+  "2025_JPN_L43_NOR_PIA": {
+   "frames": 56,
+   "mae_m": 2.126,
+   "bias_m": 1.082
+  },
+  "2025_USA_L4_LEC_NOR": {
+   "frames": 28,
+   "mae_m": 1.969,
+   "bias_m": 1.369
+  }
+ }
+}
