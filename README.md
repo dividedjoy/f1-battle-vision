@@ -43,7 +43,7 @@ python tests/run_cli.py path/to/clip.mov 15 yolo_gp      # clip, max seconds, mo
 python app.py                                            # web app at http://127.0.0.1:7860 (PORT=7861 to change)
 ```
 
-`run_cli.py` writes the annotated video, chart and per-frame CSV to `outputs/run_<time>/<model>/`. The web app does the same for an uploaded clip or photo. It also compares all three models side by side, lets you pick the pair of cars, and scores a run against an uploaded ground-truth CSV. Its interface labels are in Chinese and English. The interface uses the Formula1 display fonts when they are put in `ui/fonts/` (not distributed: they are proprietary) and falls back to system fonts otherwise.
+`run_cli.py` writes the annotated video, chart and per-frame CSV to `outputs/run_<time>/<model>/`. The web app does the same for an uploaded clip or photo. It also compares all three models side by side, lets you pick the pair of cars, and scores a run against an uploaded ground-truth CSV. Its interface labels are in Chinese and English. The interface uses the Formula1 display fonts in `ui/fonts/` and falls back to system fonts if they are missing.
 
 Best inputs: 2025 daylight footage with regular liveries, cars at least about 40 px long, and high aerial shots of a two-car battle. Night races, onboard cameras and one-off liveries are out of scope.
 
@@ -65,7 +65,7 @@ python training/write_random_split_yaml.py datasets/f1_2025 datasets/f1_2025_ran
 python training/check_split_leakage.py datasets/f1_2025/train/images datasets/f1_2025/test/images  # 89 % of random test frames have a ±3 neighbour in train
 ```
 
-**Telemetry clips.** `datasets/clips/` holds the ground truth for eight 2025 battle clips. Each clip has a per-frame `<clip>_gt.csv` (OpenF1 speed, position, gap and official interval, aligned to the video to about 10 ms) and the raw OpenF1 data in `openf1/`. `clips.csv` lists race, lap, drivers and the UTC time of frame 0. The videos themselves are F1TV screen recordings and cannot be redistributed. Place each `<clip>.mov` next to its CSV; they are available to the course staff on request. `datasets/clips/README.md` explains the columns and how to build the truth for a new clip (`datasets/telemetry/align_clip_to_timing.py`, `build_clip_gt.py`).
+**Telemetry clips.** `datasets/clips/` holds the ground truth for eight 2025 battle clips. Each clip has a per-frame `<clip>_gt.csv` (OpenF1 speed, position, gap and official interval, aligned to the video to about 10 ms) and the raw OpenF1 data in `openf1/`. `clips.csv` lists race, lap, drivers and the UTC time of frame 0. The trimmed videos (`<clip>.mov`, F1TV screen recordings, 207 MB in total) are included next to their CSVs, for research and course use only. `datasets/clips/README.md` explains the columns and how to build the truth for a new clip (`datasets/telemetry/align_clip_to_timing.py`, `build_clip_gt.py`).
 
 ## 4. Training
 
