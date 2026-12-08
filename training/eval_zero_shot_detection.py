@@ -4,7 +4,7 @@ Both models are scored by the same AP code (IoU 0.5, all-point interpolated prec
   * class-agnostic AP: every box is just "car" (pure detection ability);
   * 10-team mAP: YOLO's team classes vs the zero-shot pipeline (OWLv2 boxes, team = CLIP argmax
     on the crop, score = OWLv2 score x CLIP probability).
-Usage: python training/eval_zero_shot_detection.py runs/yolo11s_2025/weights/best.pt [imgsz]
+Usage: python training/eval_zero_shot_detection.py runs/yolo11s_2025/weights/best.pt [imgsz] [--data-root DIR]
 """
 import glob
 import json
@@ -20,8 +20,10 @@ from torchvision.ops import nms
 from transformers import Owlv2ForObjectDetection, Owlv2Processor
 from ultralytics import YOLO
 
+from data_paths import data_path  # noqa: E402  (reads --data-root; see data_paths.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEST = os.path.join(ROOT, "datasets/f1_2025_gpsplit/test/images")
+TEST = data_path("f1_2025_gpsplit", "test", "images")
 TEAMS = ["alpine", "astonmartin", "ferrari", "haas", "kick", "mclaren", "mercedes", "racingbulls", "redbull", "williams"]
 PROMPTS = {
     "alpine": "a blue and pink Alpine Formula 1 car", "astonmartin": "a dark green Aston Martin Formula 1 car",

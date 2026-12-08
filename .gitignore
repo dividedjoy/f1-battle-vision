@@ -14,7 +14,6 @@ tools/
 samples/
 *.mp4
 *.mov
-!datasets/clips/2025_*/*.mov
 *.zip
 *.npy
 
@@ -27,26 +26,23 @@ datasets/clips/*
 !datasets/clips/2025_*/
 datasets/clips/2025_*/*
 !datasets/clips/2025_*/*_gt.csv
-!datasets/clips/2025_*/*.mov
 !datasets/clips/2025_*/openf1/
 !datasets/telemetry/
 datasets/telemetry/*
 !datasets/telemetry/align_clip_to_timing.py
 !datasets/telemetry/build_clip_gt.py
 
-# training runs: keep the metrics, curves and args, not the checkpoints or batch mosaics
+# training runs: keep the metrics, curves and args, not the checkpoints or the dataset-frame mosaics
 runs/detect/
 runs/*/weights/
 runs/*/train_batch*.jpg
+runs/*/val_batch*.jpg
+runs/*/labels.jpg
 runs/*.log
 runs/eval_split_comparison/
 
 # course hand-ins (submitted separately)
 proposal/
 progress_update/
-report/*.aux
-report/*.log
-report/*.out
-report/*.bbl
-report/*.blg
+report/
 runs/*.jsonl

@@ -1,7 +1,9 @@
 # Battle clips with telemetry ground truth
 
-One folder per clip: `<clip>.mov` (F1TV screen recording, trimmed to the single battle shot) and
-`<clip>_gt.csv` (one row per video frame, ready for the web UI's ground-truth upload). `openf1/` holds the
+One folder per clip: `<clip>_gt.csv` (one row per video frame, ready for the web UI's ground-truth upload)
+and `<clip>.mov` (F1TV screen recording, trimmed to the single battle shot). The videos are not in the
+repository: download `f1bv_clip_videos.zip` from the Google Drive link in the main README (Section 3) and
+run `unzip f1bv_clip_videos.zip -d datasets/clips/` from the repository root, which puts each `<clip>.mov` next to its CSV. `openf1/` holds the
 raw OpenF1 data the truth was built from. `clips.csv` lists every clip: race, OpenF1 session, lap, front /
 rear car, the UTC time of frame 0, alignment quality, and which frames of the original recording were kept.
 

@@ -13,7 +13,7 @@ Test sets, and who has seen what:
                                                                                 -> unseen by both
 1-2: ultralytics mAP. 3-4: per ground-truth box team accuracy (as eval_team_recognition.py:
 YOLO = class of best-IoU prediction at IoU>=0.5, else "missed"; CLIP zero-shot is handed the GT crop).
-Usage: python training/eval_split_comparison.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt
+Usage: python training/eval_split_comparison.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt [--data-root DIR]
 """
 import collections
 import glob
@@ -29,6 +29,8 @@ import torch
 from PIL import Image
 from ultralytics import YOLO
 
+from data_paths import data_path  # noqa: E402  (reads --data-root; see data_paths.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 IMGSZ = 640
@@ -42,11 +44,11 @@ PROMPTS = {  # 2025 liveries, same as the other evaluations
 }
 CROSS = {
     "cross_season_2021_big4_tv": {
-        "dirs": ["datasets/f1_2021/valid/images"],
+        "dirs": ["f1_2021/valid/images"],
         "names": ['Alfa Romeo', 'Alpha Tauri', 'Alpine', 'Aston Martin', 'Ferarri', 'Haas', 'McLaren', 'Mercedes', 'Red Bull', 'Williams'],
         "keep": {"Ferarri": "ferrari", "McLaren": "mclaren", "Mercedes": "mercedes", "Red Bull": "redbull"}},
     "cross_season_2023_8teams_press": {
-        "dirs": ["datasets/f1_2023/valid/images", "datasets/f1_2023/test/images"],
+        "dirs": ["f1_2023/valid/images", "f1_2023/test/images"],
         "names": ['Alfa Romeo', 'Alphatauri', 'Alpine', 'Aston Martin', 'Ferarri', 'Haas', 'Mclaren', 'Mercedes', 'Red Bull', 'Williams'],
         "keep": {"Alpine": "alpine", "Aston Martin": "astonmartin", "Ferarri": "ferrari", "Haas": "haas",
                  "Mclaren": "mclaren", "Mercedes": "mercedes", "Red Bull": "redbull", "Williams": "williams"}},
@@ -93,12 +95,12 @@ def ground_truth(dirs, names, keep):
     """Yield (image BGR, [(team label, box xyxy pixels)]) for every image with a kept class.
 
     Args:
-        dirs: image folders relative to ROOT (YOLO labels in the sibling labels/ folder).
+        dirs: image folders relative to the dataset folder (data_paths.py) (YOLO labels in the sibling labels/ folder).
         names: dataset class names by class id; keep: {dataset name: team label} of classes to keep.
 
     Images without a kept box are skipped."""
     for d in dirs:
-        for path in sorted(p for p in glob.glob(os.path.join(ROOT, d, "*")) if p.lower().endswith((".jpg", ".jpeg", ".png"))):
+        for path in sorted(p for p in glob.glob(data_path(d, "*")) if p.lower().endswith((".jpg", ".jpeg", ".png"))):
             img = cv2.imread(path)
             h, w = img.shape[:2]
             boxes = []
@@ -167,11 +169,11 @@ def per_box(models, clip, spec):
 if __name__ == "__main__":
     models = {"yolo_gp_split": YOLO(sys.argv[1]), "yolo_random_split": YOLO(sys.argv[2])}
     report = {"leak_share_test_frames_with_train_neighbour_pm3": {
-        "random_test_vs_random_train": neighbour_leak(f"{ROOT}/datasets/f1_2025/train/images", f"{ROOT}/datasets/f1_2025/test/images"),
-        "austria_vs_random_train": neighbour_leak(f"{ROOT}/datasets/f1_2025/train/images", f"{ROOT}/datasets/f1_2025_gpsplit/test/images"),
-        "austria_vs_gp_train": neighbour_leak(f"{ROOT}/datasets/f1_2025_gpsplit/train/images", f"{ROOT}/datasets/f1_2025_gpsplit/test/images")}}
-    for set_name, data in (("random_split_test", f"{ROOT}/datasets/f1_2025_random/data.yaml"),
-                           ("austria_gp_test", f"{ROOT}/datasets/f1_2025_gpsplit/data.yaml")):
+        "random_test_vs_random_train": neighbour_leak(data_path("f1_2025", "train", "images"), data_path("f1_2025", "test", "images")),
+        "austria_vs_random_train": neighbour_leak(data_path("f1_2025", "train", "images"), data_path("f1_2025_gpsplit", "test", "images")),
+        "austria_vs_gp_train": neighbour_leak(data_path("f1_2025_gpsplit", "train", "images"), data_path("f1_2025_gpsplit", "test", "images"))}}
+    for set_name, data in (("random_split_test", data_path("f1_2025_random", "data.yaml")),
+                           ("austria_gp_test", data_path("f1_2025_gpsplit", "data.yaml"))):
         report[set_name] = {name: detection_map(m, data, f"{name}_{set_name}") for name, m in models.items()}
         print(set_name, report[set_name], flush=True)
     clip_model, _, preprocess = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k")

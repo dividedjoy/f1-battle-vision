@@ -2,11 +2,11 @@
 
 Team recognition, speed and gap estimation from aerial Formula 1 footage (CS 5330 final project, Yinqi Cai and Pan Yao).
 
-Given a short helicopter, drone or broadcast clip of two cars battling, the system finds every car and names its team (one of the ten 2025 teams), measures the **ground speed** of the two battling cars in km/h, and the **gap** between them in metres and seconds. It returns an annotated video, a speed/gap chart and a per-frame CSV. For a **single image** it returns boxes, teams and the distance between every pair of cars. Recognition is a YOLO11s detector fine-tuned on 2025 broadcast frames, compared against an OWLv2 + CLIP zero-shot baseline. Speed comes from geometry, not learning. Camera motion is removed with a ground-plane homography after masking static TV graphics. Each car's known length (5.63 m) sets the metric scale, and a Kalman/RTS smoother turns the chained ground displacements into speed. Main results (details in the report):
+Given a short helicopter, drone or broadcast clip of two cars battling, the system finds every car and names its team (one of the ten 2025 teams), measures the **ground speed** of the two battling cars in km/h, and the **gap** between them in metres and seconds. It returns an annotated video, a speed/gap chart and a per-frame CSV. For a **single image** it returns boxes, teams and the distance between every pair of cars. Recognition is a YOLO11s detector fine-tuned on 2025 broadcast frames, compared against an OWLv2 + CLIP zero-shot baseline. Speed comes from geometry, not learning. Camera motion is removed with a ground-plane homography after masking static TV graphics. Each car's known length (5.63 m) sets the metric scale, and a Kalman/RTS smoother turns the chained ground displacements into speed. Main results (details in the final report, which is submitted separately and not part of this repository):
 
 | | Result |
 |---|---|
-| Team mAP@0.5, held-out Austrian GP | 0.70 (YOLO11s) vs. 0.40 zero-shot (same protocol: 0.67 vs. 0.40) |
+| Team mAP@0.5, held-out Austrian GP | 0.67 (YOLO11s) vs. 0.40 zero-shot, same evaluation code for both (0.70 with Ultralytics' validator) |
 | Speed MAE vs. OpenF1, 8 clips | 34.0 km/h (time-gap MAE 0.062 s vs. official timing) |
 | Single-image distance MAE, 427 frames | 2.52 m |
 | Speed / gap on synthetic video with exact truth | 1–2 km/h / ≤ 0.05 m |
@@ -49,7 +49,9 @@ Best inputs: 2025 daylight footage with regular liveries, cars at least about 40
 
 ## 3. Data
 
-Datasets are not in the repository. Download the Roboflow exports in **YOLOv8** format and unzip them into `datasets/`:
+No dataset images or videos are in the repository. All commands in this README are run from the repository root; the evaluation scripts in `training/` find the data in `datasets/` next to the code wherever they are started from, or in another folder given with `--data-root DIR` (`training/data_paths.py`).
+
+Download the Roboflow exports in **YOLOv8** format and unzip them into `datasets/`:
 
 | Folder | Dataset | Used for |
 |---|---|---|
@@ -65,7 +67,16 @@ python training/write_random_split_yaml.py datasets/f1_2025 datasets/f1_2025_ran
 python training/check_split_leakage.py datasets/f1_2025/train/images datasets/f1_2025/test/images  # 89 % of random test frames have a ±3 neighbour in train
 ```
 
-**Telemetry clips.** `datasets/clips/` holds the ground truth for eight 2025 battle clips. Each clip has a per-frame `<clip>_gt.csv` (OpenF1 speed, position, gap and official interval, aligned to the video to about 10 ms) and the raw OpenF1 data in `openf1/`. `clips.csv` lists race, lap, drivers and the UTC time of frame 0. The trimmed videos (`<clip>.mov`, F1TV screen recordings, 207 MB in total) are included next to their CSVs, for research and course use only. `datasets/clips/README.md` explains the columns and how to build the truth for a new clip (`datasets/telemetry/align_clip_to_timing.py`, `build_clip_gt.py`).
+**Telemetry clips.** `datasets/clips/` holds the ground truth for eight 2025 battle clips. Each clip has a per-frame `<clip>_gt.csv` (OpenF1 speed, position, gap and official interval, aligned to the video to about 10 ms) and the raw OpenF1 data in `openf1/`. `clips.csv` lists race, lap, drivers and the UTC time of frame 0. `datasets/clips/README.md` explains the columns and how to build the truth for a new clip (`datasets/telemetry/align_clip_to_timing.py`, `build_clip_gt.py`).
+
+The trimmed videos themselves (F1TV screen recordings, 8 files, 216 MB) are not in the repository. Download [`f1bv_clip_videos.zip`](https://drive.google.com/file/d/18CMIlN3CZ4MmiLue0HLzswm89MR8oNap/view?usp=sharing) from Google Drive (for research and course use only) and unzip it into `datasets/clips/`:
+
+```bash
+unzip f1bv_clip_videos.zip -d datasets/clips/      # adds datasets/clips/<clip>/<clip>.mov next to each <clip>_gt.csv
+# or from the command line: pip install gdown && gdown 18CMIlN3CZ4MmiLue0HLzswm89MR8oNap -O f1bv_clip_videos.zip
+```
+
+Each video must end up in the folder of its ground truth, for example `datasets/clips/2025_JPN_L43_NOR_PIA/2025_JPN_L43_NOR_PIA.mov`. Only the clip evaluations (Table III, Figs. 5–7) need them. To re-record a clip instead, `clips.csv` gives the race, lap, UTC time of frame 0 and which frames of the original recording were kept.
 
 ## 4. Training
 
@@ -78,11 +89,11 @@ Defaults are the reported settings: COCO-pretrained `yolo11s.pt`, 20 epochs, 640
 
 ## 5. Reproducing the results in the report
 
-Each script writes the JSON in `runs/` that the report's tables and figures are built from. The committed copies are the reported results.
+Each script writes the JSON in `runs/` that the report's tables and figures are built from. The committed copies are the reported results. Table, figure and section numbers refer to the final report.
 
 | Report | Command | Output |
 |---|---|---|
-| Table I, Sec. IV-A (split leakage) | `python training/eval_split_comparison.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt` | `runs/eval_split_comparison.json` |
+| Table I, Sec. III-A (split leakage) | `python training/eval_split_comparison.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt` | `runs/eval_split_comparison.json` |
 | Table II, Fig. 2b (detection vs. zero-shot) | `python training/eval_zero_shot_detection.py runs/yolo11s_2025/weights/best.pt` | `runs/eval_zero_shot_detection.json` |
 | Per-box accuracy / macro-F1, Fig. 3 | `python training/eval_team_recognition.py runs/yolo11s_2025/weights/best.pt` | `runs/eval_report.json`, `runs/eval_test_austria/` |
 | Table II, 2021 / 2023 rows | `python training/eval_cross_season_end_to_end.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt` | `runs/eval_cross_season_end_to_end.json` |
@@ -90,10 +101,9 @@ Each script writes the JSON in `runs/` that the report's tables and figures are 
 | Table III, Fig. 6 (final speed / gap / runtime) | `python training/eval_clips_vs_telemetry.py homography --out runs/eval_clips_main.json --save-dir runs/clips_main` | `runs/eval_clips_main.json`, `runs/clips_main/` |
 | Fig. 5 (ablations) | `python training/eval_clips_vs_telemetry.py homography --box 1.0` (also `local_flow --box 1.0`, `homography_nomask --box 1.0`) | printed; collected in `runs/eval_clips_table1_final.json` |
 | Fig. 7 (single-image distance) | `python training/eval_still_gap_vs_telemetry.py --frames-csv runs/still_gap_frames.csv` | `runs/eval_still_gap.json` |
-| Synthetic check | `python tests/synthetic_geometry_check.py /tmp/syn.mp4 homography` | printed |
-| All figures | `python report/make_figures.py` | `report/figures/` |
+| Synthetic check, Sec. III-C | `python tests/synthetic_geometry_check.py outputs/synthetic/syn.mp4 homography` | printed; videos in `outputs/synthetic/` |
 
-The clip evaluations need the clip videos (Section 3). The two track IDs that were checked by hand (AZE L6, AZE L22) are pinned in `PAIRS` in `eval_clips_vs_telemetry.py`. The box-overshoot factor 6.45/5.63 (`BOX_OVERSHOOT`, `molecules/measure_battle.py`) and the single-image factor 1.0 (`molecules/measure_photo_distances.py`) were calibrated on these same clips; the report discusses this.
+The clip evaluations need the clip videos from Google Drive (Section 3). The two track IDs that were checked by hand (AZE L6, AZE L22) are pinned in `PAIRS` in `eval_clips_vs_telemetry.py`. The box-overshoot factor 6.45/5.63 (`BOX_OVERSHOOT`, `molecules/measure_battle.py`) and the single-image factor 1.0 (`molecules/measure_photo_distances.py`) were calibrated on these same clips; the report discusses this.
 
 ## 6. Repository layout
 
@@ -108,12 +118,11 @@ molecules/                L3: track_cars*, identify_teams*, measure_battle (spee
                           compare_photo_models, evaluate_against_truth, render_result, align_frame_truth
 atoms/                    L4: detection (YOLO / OWLv2), CLIP team, tracking, overlay mask, ground homography,
                           local flow, car scale, content clock, kinematics (Kalman/RTS), drawing, plots
-training/                 dataset splits, leakage check, YOLO training, every evaluation script
+training/                 dataset splits, leakage check, YOLO training, every evaluation script (data_paths.py: --data-root)
 tests/                    run_cli.py (video without the UI), synthetic_geometry_check.py (exact ground truth)
-datasets/clips/           telemetry ground truth for the 8 evaluation clips (videos not included)
+datasets/clips/           telemetry ground truth for the 8 evaluation clips (videos from Google Drive, Section 3)
 datasets/telemetry/       building ground truth for new clips (OCR alignment to OpenF1)
 runs/                     training curves and arguments, evaluation results (JSON / CSV); checkpoints via the release
-report/                   report.tex, make_figures.py, figures/
 ui/                       the web page
 ```
 

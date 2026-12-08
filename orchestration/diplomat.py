@@ -264,25 +264,105 @@ def _output_url(path):
     return "/outputs/" + os.path.relpath(path, OUTPUTS).replace(os.sep, "/")
 
 
-def serve_ui(analyze_video, compare_photo, compare_models, compare_ground_truth,
-             prepare_clip, clip_truth, compare_clip_frame):
-    """One page at / (image: all three models on a photo; video: battle analysis with the models
-    picked), a JSON API for both, and the run folders under /outputs for the result files."""
-    import json
+def _save_upload(upload, default_suffix):
+    """Copy an uploaded file to a temporary file (keeping its suffix) and return its path."""
     import shutil
     import tempfile
-    import threading
-    import uuid
+    suffix = os.path.splitext(upload.filename or "")[1].lower() or default_suffix
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
+        shutil.copyfileobj(upload.file, f)
+        return f.name
 
-    import uvicorn
-    from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+
+def _read_csv_upload(upload):
+    """Read an uploaded CSV as UTF-8 text (BOM stripped).
+
+    Raises:
+        HTTPException 400 when it exceeds 20 MB or is not valid UTF-8."""
+    from fastapi import HTTPException
+    raw = upload.file.read(20 * 1024 * 1024 + 1)
+    if len(raw) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="真值 CSV 太大（上限 20 MB）")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=400, detail="真值 CSV 需要 UTF-8 编码")
+
+
+class _VideoJobs:
+    """Background battle-analysis jobs: one thread per upload, run one at a time under the model lock.
+
+    Keeps the 20 most recent jobs; older finished ones are dropped when a new job is submitted."""
+
+    def __init__(self, analyze_video, model_lock):
+        """analyze_video: commander.analyze_video; model_lock: the lock shared with the photo routes."""
+        import threading
+        self.analyze_video, self.model_lock = analyze_video, model_lock
+        self.jobs, self.lock = {}, threading.Lock()
+
+    def update(self, job_id, **fields):
+        """Update the fields of job `job_id` under the jobs lock."""
+        with self.lock:
+            self.jobs[job_id].update(fields)
+
+    def _run(self, job_id, path, raw):
+        """Background thread: run analyze_video for one job, recording progress, results and status.
+
+        Waits for the model lock; any exception ends the job with status "error". The uploaded video is
+        deleted at the end."""
+        def on_progress(frac, msg):
+            """Store the job's progress fraction (4 decimals) and message."""
+            self.update(job_id, progress=round(float(frac), 4), message=msg)
+
+        def on_model_done(result):
+            """Append one model's result to the job, with its file paths turned into /outputs URLs."""
+            if result.get("ok"):
+                result = {**result, "files": {k: _output_url(v) for k, v in result["files"].items()}}
+            with self.lock:
+                self.jobs[job_id]["results"].append(result)
+
+        try:
+            self.update(job_id, message="排队中：等待上一个任务结束")
+            with self.model_lock:
+                self.update(job_id, status="running", started=time.time())
+                self.analyze_video(path, raw, on_progress, on_model_done)
+            self.update(job_id, status="done", progress=1.0, message="完成", finished=time.time())
+        except ValueError as e:
+            self.update(job_id, status="error", message=str(e), finished=time.time())
+        except Exception as e:   # ffmpeg / IO / model errors: report instead of leaving the page polling forever
+            self.update(job_id, status="error", message=f"{type(e).__name__}: {e}", finished=time.time())
+        finally:
+            os.remove(path)
+
+    def submit(self, path, raw):
+        """Register a queued job for the uploaded video at `path`, start its thread and return its id."""
+        import threading
+        import uuid
+        job_id = uuid.uuid4().hex[:12]
+        with self.lock:
+            for old in sorted(self.jobs, key=lambda k: self.jobs[k]["created"])[:-20]:   # keep the 20 most recent jobs
+                if self.jobs[old]["status"] in ("done", "error"):
+                    del self.jobs[old]
+            self.jobs[job_id] = {"id": job_id, "status": "queued", "progress": 0.0, "message": "排队中",
+                                 "models": raw["models"], "results": [], "created": time.time()}
+        threading.Thread(target=self._run, args=(job_id, path, raw), daemon=True).start()
+        return job_id
+
+    def snapshot(self, job_id):
+        """A copy of the job with its elapsed time in s, or None if the id is unknown."""
+        with self.lock:
+            if job_id not in self.jobs:
+                return None
+            job = dict(self.jobs[job_id])
+            job["results"] = list(job["results"])
+        now = job.get("finished") or time.time()
+        job["elapsed_s"] = round(now - job["started"], 1) if job.get("started") else 0.0
+        return job
+
+
+def _add_page_routes(app):
+    """GET / (the single-page UI) and /compare (old URL, redirected to the image tab)."""
     from fastapi.responses import FileResponse, RedirectResponse
-    from fastapi.staticfiles import StaticFiles
-
-    app = FastAPI()
-    model_lock = threading.Lock()   # one inference at a time: the MPS models are shared and not thread-safe
-    jobs, jobs_lock = {}, threading.Lock()
-    os.makedirs(OUTPUTS, exist_ok=True)
 
     @app.get("/")
     def index_page():
@@ -294,17 +374,15 @@ def serve_ui(analyze_video, compare_photo, compare_models, compare_ground_truth,
         """GET /compare: redirect the old comparison page to the image tab of the main page."""
         return RedirectResponse("/#image")
 
+
+def _add_photo_routes(app, model_lock, compare_photo, compare_models):
+    """GET /api/models and POST /api/compare: all photo models on one uploaded image."""
+    from fastapi import File, Form, HTTPException, UploadFile
+
     @app.get("/api/models")
     def models_api():
         """GET /api/models: the models the photo comparison runs."""
         return compare_models()
-
-    def _save_upload(upload, default_suffix):
-        """Copy an uploaded file to a temporary file (keeping its suffix) and return its path."""
-        suffix = os.path.splitext(upload.filename or "")[1].lower() or default_suffix
-        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
-            shutil.copyfileobj(upload.file, f)
-            return f.name
 
     @app.post("/api/compare")
     def compare_api(image: UploadFile = File(...), yolo_thresh: float = Form(0.25),
@@ -323,18 +401,10 @@ def serve_ui(analyze_video, compare_photo, compare_models, compare_ground_truth,
         finally:
             os.remove(path)
 
-    def _read_csv_upload(upload):
-        """Read an uploaded CSV as UTF-8 text (BOM stripped).
 
-        Raises:
-            HTTPException 400 when it exceeds 20 MB or is not valid UTF-8."""
-        raw = upload.file.read(20 * 1024 * 1024 + 1)
-        if len(raw) > 20 * 1024 * 1024:
-            raise HTTPException(status_code=400, detail="真值 CSV 太大（上限 20 MB）")
-        try:
-            return raw.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            raise HTTPException(status_code=400, detail="真值 CSV 需要 UTF-8 编码")
+def _add_clip_routes(app, model_lock, prepare_clip, clip_truth, compare_clip_frame):
+    """POST /api/clip[...]: split a clip into frames, attach its truth CSV, run the photo models on one frame."""
+    from fastapi import File, Form, HTTPException, UploadFile
 
     @app.post("/api/clip")
     def clip_api(video: UploadFile = File(...)):
@@ -369,39 +439,11 @@ def serve_ui(analyze_video, compare_photo, compare_models, compare_ground_truth,
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
 
-    def _update(job_id, **fields):
-        """Update the fields of job `job_id` under the jobs lock."""
-        with jobs_lock:
-            jobs[job_id].update(fields)
 
-    def _run_video_job(job_id, path, raw):
-        """Background thread: run analyze_video for one job, recording progress, results and status.
-
-        Waits for the model lock; any exception ends the job with status "error". The uploaded video is
-        deleted at the end."""
-        def on_progress(frac, msg):
-            """Store the job's progress fraction (4 decimals) and message."""
-            _update(job_id, progress=round(float(frac), 4), message=msg)
-
-        def on_model_done(result):
-            """Append one model's result to the job, with its file paths turned into /outputs URLs."""
-            if result.get("ok"):
-                result = {**result, "files": {k: _output_url(v) for k, v in result["files"].items()}}
-            with jobs_lock:
-                jobs[job_id]["results"].append(result)
-
-        try:
-            _update(job_id, message="排队中：等待上一个任务结束")
-            with model_lock:
-                _update(job_id, status="running", started=time.time())
-                analyze_video(path, raw, on_progress, on_model_done)
-            _update(job_id, status="done", progress=1.0, message="完成", finished=time.time())
-        except ValueError as e:
-            _update(job_id, status="error", message=str(e), finished=time.time())
-        except Exception as e:   # ffmpeg / IO / model errors: report instead of leaving the page polling forever
-            _update(job_id, status="error", message=f"{type(e).__name__}: {e}", finished=time.time())
-        finally:
-            os.remove(path)
+def _add_video_routes(app, jobs, compare_ground_truth):
+    """POST /api/video (queue an analysis), GET /api/video/{id} (poll it), POST /api/groundtruth (score it)."""
+    import json
+    from fastapi import File, Form, HTTPException, UploadFile
 
     @app.post("/api/video")
     def video_api(video: UploadFile = File(...), models: str = Form(""), car_length_m: float = Form(5.63),
@@ -410,7 +452,6 @@ def serve_ui(analyze_video, compare_photo, compare_models, compare_ground_truth,
                   pair_ids: str = Form("{}"), motion: str = Form("homography")):
         """POST /api/video: queue a battle analysis of an uploaded video and return its job id.
 
-        Starts _run_video_job in a daemon thread; finished jobs beyond the 20 most recent are dropped.
         Invalid pair_ids JSON gives HTTP 400."""
         try:
             pairs = json.loads(pair_ids or "{}")
@@ -419,27 +460,14 @@ def serve_ui(analyze_video, compare_photo, compare_models, compare_ground_truth,
         raw = {"models": [m.strip() for m in models.split(",") if m.strip()], "car_length_m": car_length_m,
                "max_seconds": max_seconds, "detect_stride": detect_stride, "yolo_thresh": yolo_thresh,
                "zero_shot_thresh": zero_shot_thresh, "prompt": prompt, "pair_ids": pairs, "motion": motion}
-        path = _save_upload(video, ".mp4")
-        job_id = uuid.uuid4().hex[:12]
-        with jobs_lock:
-            for old in sorted(jobs, key=lambda k: jobs[k]["created"])[:-20]:   # keep the 20 most recent jobs
-                if jobs[old]["status"] in ("done", "error"):
-                    del jobs[old]
-            jobs[job_id] = {"id": job_id, "status": "queued", "progress": 0.0, "message": "排队中",
-                            "models": raw["models"], "results": [], "created": time.time()}
-        threading.Thread(target=_run_video_job, args=(job_id, path, raw), daemon=True).start()
-        return {"job": job_id}
+        return {"job": jobs.submit(_save_upload(video, ".mp4"), raw)}
 
     @app.get("/api/video/{job_id}")
     def video_status(job_id: str):
         """GET /api/video/{job_id}: a snapshot of the job with its elapsed time in s (404 if unknown)."""
-        with jobs_lock:
-            if job_id not in jobs:
-                raise HTTPException(status_code=404, detail="任务不存在（服务可能已重启）")
-            job = dict(jobs[job_id])
-            job["results"] = list(job["results"])
-        now = job.get("finished") or time.time()
-        job["elapsed_s"] = round(now - job["started"], 1) if job.get("started") else 0.0
+        job = jobs.snapshot(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="任务不存在（服务可能已重启）")
         return job
 
     @app.post("/api/groundtruth")
@@ -454,6 +482,24 @@ def serve_ui(analyze_video, compare_photo, compare_models, compare_ground_truth,
         out["files"] = {k: _output_url(v) for k, v in out["files"].items()}
         return out
 
+
+def serve_ui(analyze_video, compare_photo, compare_models, compare_ground_truth,
+             prepare_clip, clip_truth, compare_clip_frame):
+    """One page at / (image: all three models on a photo; video: battle analysis with the models
+    picked), a JSON API for both, and the run folders under /outputs for the result files."""
+    import threading
+
+    import uvicorn
+    from fastapi import FastAPI
+    from fastapi.staticfiles import StaticFiles
+
+    app = FastAPI()
+    model_lock = threading.Lock()   # one inference at a time: the MPS models are shared and not thread-safe
+    os.makedirs(OUTPUTS, exist_ok=True)
+    _add_page_routes(app)
+    _add_photo_routes(app, model_lock, compare_photo, compare_models)
+    _add_clip_routes(app, model_lock, prepare_clip, clip_truth, compare_clip_frame)
+    _add_video_routes(app, _VideoJobs(analyze_video, model_lock), compare_ground_truth)
     app.mount("/outputs", StaticFiles(directory=OUTPUTS), name="outputs")
     app.mount("/static", StaticFiles(directory=os.path.join(ROOT, "ui")), name="static")   # fonts
     port = int(os.environ.get("PORT", 7860))

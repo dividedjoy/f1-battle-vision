@@ -14,7 +14,9 @@ molecule. Two scenarios:
          arrive at 16.7 / 33 ms intervals that do not match the content clock (tests
          recover_content_clock). Errors are measured against each frame's true content time.
 
-Usage: synthetic_geometry_check.py [/tmp/syn.mp4] [homography|local_flow]
+Usage: python tests/synthetic_geometry_check.py [OUT.mp4] [homography|local_flow]
+OUT.mp4 defaults to outputs/synthetic/syn.mp4 in the repository; the hard and jitter scenarios
+are written next to it as syn_hard.mp4 and syn_jitter.mp4.
 """
 import os
 import sys
@@ -22,10 +24,12 @@ import sys
 import cv2
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 from molecules.measure_battle import measure_battle
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/syn.mp4"
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "outputs", "synthetic", "syn.mp4")
+os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 MOTION = sys.argv[2] if len(sys.argv) > 2 else "homography"
 W, H = 1280, 720
 S = 9.0                       # texture pixels per metre

@@ -8,7 +8,7 @@ code as eval_zero_shot_detection.py (IoU 0.5, all-point interpolation):
   * owlv2_clip   = OWLv2 boxes + CLIP team over all 10 2025 prompts (the deployed zero-shot pipeline)
 Metrics: class-agnostic car AP50 (all cars, every team) and team AP50 over the teams that keep their name
 in 2025 (2021 and 2023 Alfa Romeo / AlphaTauri boxes count as cars only), plus mAP over the big four.
-Usage: python training/eval_cross_season_end_to_end.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt
+Usage: python training/eval_cross_season_end_to_end.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt [--data-root DIR]
 """
 import glob
 import json
@@ -18,8 +18,10 @@ import sys
 import cv2
 import numpy as np
 
-_argv, sys.argv = sys.argv, sys.argv[:1]          # eval_zero_shot_detection reads an optional imgsz from argv at import
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from data_paths import data_path, data_root  # noqa: E402
+data_root()                                        # consume --data-root before argv is hidden below
+_argv, sys.argv = sys.argv, sys.argv[:1]          # eval_zero_shot_detection reads an optional imgsz from argv at import
 from eval_zero_shot_detection import TEAMS, average_precision, yolo_predictions, zero_shot_predictions  # noqa: E402
 sys.argv = _argv
 
@@ -28,9 +30,9 @@ TO_2025 = {"Alpine": "alpine", "Aston Martin": "astonmartin", "Ferarri": "ferrar
            "McLaren": "mclaren", "Mclaren": "mclaren", "Mercedes": "mercedes", "Red Bull": "redbull", "Williams": "williams"}
 BIG4 = ["ferrari", "mclaren", "mercedes", "redbull"]
 SETS = {
-    "season_2021_tv": {"dirs": ["datasets/f1_2021/valid/images"],
+    "season_2021_tv": {"dirs": ["f1_2021/valid/images"],
                        "names": ['Alfa Romeo', 'Alpha Tauri', 'Alpine', 'Aston Martin', 'Ferarri', 'Haas', 'McLaren', 'Mercedes', 'Red Bull', 'Williams']},
-    "season_2023_press": {"dirs": ["datasets/f1_2023/valid/images", "datasets/f1_2023/test/images"],
+    "season_2023_press": {"dirs": ["f1_2023/valid/images", "f1_2023/test/images"],
                           "names": ['Alfa Romeo', 'Alphatauri', 'Alpine', 'Aston Martin', 'Ferarri', 'Haas', 'Mclaren', 'Mercedes', 'Red Bull', 'Williams']},
 }
 
@@ -39,7 +41,7 @@ def ground_truth(spec):
     """{image: [(2025 team index or -1, xyxy)]}; -1 = a car whose team has no 2025 namesake."""
     gts = {}
     for d in spec["dirs"]:
-        for path in sorted(p for p in glob.glob(os.path.join(ROOT, d, "*")) if p.lower().endswith((".jpg", ".jpeg", ".png"))):
+        for path in sorted(p for p in glob.glob(data_path(d, "*")) if p.lower().endswith((".jpg", ".jpeg", ".png"))):
             h, w = cv2.imread(path).shape[:2]
             rows = []
             for line in open(path.replace("/images/", "/labels/").rsplit(".", 1)[0] + ".txt"):

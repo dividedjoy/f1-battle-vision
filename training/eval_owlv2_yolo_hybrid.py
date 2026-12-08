@@ -8,7 +8,7 @@ zero-shot evaluation) the team comes from YOLO in one of two ways:
            IoU >= 0.3 to the OWLv2 box inside the crop (the car is bigger there, so YOLO misses less).
 No YOLO answer -> CLIP's team (the zero-shot pipeline's own answer). Box score = OWLv2 score x team score.
 Scored with the same AP code as the other evaluations; car AP is OWLv2's by construction.
-Usage: python training/eval_owlv2_yolo_hybrid.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt
+Usage: python training/eval_owlv2_yolo_hybrid.py runs/yolo11s_2025/weights/best.pt runs/yolo11s_2025_random/weights/best.pt [--data-root DIR]
 """
 import json
 import os
@@ -18,8 +18,10 @@ import cv2
 import numpy as np
 import torch
 
-_argv, sys.argv = sys.argv, sys.argv[:1]          # the imported evaluations read optional args at import
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from data_paths import data_root  # noqa: E402
+data_root()                                        # consume --data-root before argv is hidden below
+_argv, sys.argv = sys.argv, sys.argv[:1]          # the imported evaluations read optional args at import
 from eval_cross_season_end_to_end import SETS, ground_truth, score  # noqa: E402
 from eval_zero_shot_detection import iou, load_ground_truth, zero_shot_predictions  # noqa: E402
 sys.argv = _argv

@@ -27,6 +27,7 @@ for split in ("train", "valid", "test"):
         items.append((split, name, (m.group(1) if m else stem).lower(), int(m.group(2)) if m else -1))
 
 def frame_classes(split, name):
+    """Class ids of every box in one frame, read from its YOLO label file in SRC/<split>/labels."""
     label = os.path.join(SRC, split, "labels", name.rsplit(".", 1)[0] + ".txt")
     return [int(line.split()[0]) for line in open(label) if line.strip()]
 
@@ -42,6 +43,11 @@ lo, hi = val_items[best][0], val_items[best + width - 1][0]
 
 
 def target(video, index):
+    """Destination split of a frame: "test", "val", "train", or None for a dropped buffer frame.
+
+    Args:
+        video: lower-case source video name (from the Roboflow file name).
+        index: frame index within that video (-1 when the name has none)."""
     if TEST_GP in video:
         return "test"
     if VAL_GP in video:

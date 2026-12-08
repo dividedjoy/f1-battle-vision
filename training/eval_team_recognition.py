@@ -5,7 +5,7 @@
    otherwise "missed", counted wrong); CLIP = zero-shot on the ground-truth crop itself (it is
    handed the box, so this setting favours CLIP). Accuracy and macro-F1 over the 10 teams.
 3. Cross-season: the same per-box protocol on 2021 frames, four big teams only.
-Usage: python training/eval_team_recognition.py runs/yolo11s_2025/weights/best.pt [imgsz, same as training]
+Usage: python training/eval_team_recognition.py runs/yolo11s_2025/weights/best.pt [imgsz, same as training] [--data-root DIR]
 """
 import glob
 import json
@@ -19,9 +19,11 @@ import torch
 from PIL import Image
 from ultralytics import YOLO
 
+from data_paths import data_path  # noqa: E402  (reads --data-root; see data_paths.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEST_2025 = os.path.join(ROOT, "datasets/f1_2025_gpsplit")
-CROSS_2021 = os.path.join(ROOT, "datasets/f1_2021/valid")     # clean, un-augmented 2021 frames
+TEST_2025 = data_path("f1_2025_gpsplit")
+CROSS_2021 = data_path("f1_2021", "valid")     # clean, un-augmented 2021 frames
 TEAMS = ["alpine", "astonmartin", "ferrari", "haas", "kick", "mclaren", "mercedes", "racingbulls", "redbull", "williams"]
 NAMES_2021 = ['Alfa Romeo', 'Alpha Tauri', 'Alpine', 'Aston Martin', 'Ferarri', 'Haas', 'McLaren', 'Mercedes', 'Red Bull', 'Williams']
 BIG4_2021 = {"Ferarri": "ferrari", "McLaren": "mclaren", "Mercedes": "mercedes", "Red Bull": "redbull"}

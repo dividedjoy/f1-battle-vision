@@ -1,5 +1,5 @@
 """Offline tool: speed / time-gap error of one configuration on the telemetry clips (Table 1 of the
-progress update). Run from the project root:
+progress update). Works from any directory; clips are read from <data root>/clips (data_paths.py):
 
     python training/eval_clips_vs_telemetry.py homography                    # main method (box correction on)
     python training/eval_clips_vs_telemetry.py homography --box 1.0          # without the box correction
@@ -10,13 +10,16 @@ The two measured cars were checked by hand in every clip. Where the automatic ch
 tracks) is wrong, PAIRS pins the track IDs (YOLO GP detector): AZE L6 has four cars in view; in
 AZE L22 LAW's track breaks at 5.9 s, so the clip is measured in two windows and merged.
 Prints one JSON line per clip and the mean. With --out the summary is also written as JSON, and with
---save-dir each clip's merged per-frame prediction-vs-truth table is saved as <clip>.csv (used by
-report/make_figures.py). "seconds" is the wall-clock analysis time of the clip (detection, tracking,
+--save-dir each clip's merged per-frame prediction-vs-truth table is saved as <clip>.csv (used for the
+report's speed figures). "seconds" is the wall-clock analysis time of the clip (detection, tracking,
 geometry, rendering), excluding the one-off working-copy step.
 """
 import argparse, glob, json, os, re, sys
 import numpy as np, pandas as pd
-sys.path.insert(0, os.getcwd())
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "training"))
+from data_paths import data_root  # noqa: E402
 import molecules.measure_battle as mb
 from orchestration import commander
 
@@ -28,6 +31,7 @@ ap.add_argument("--box", type=float, default=mb.BOX_OVERSHOOT, help="box oversho
 ap.add_argument("--model", default="yolo_gp")
 ap.add_argument("--out", help="write the per-clip rows and the mean to this JSON file")
 ap.add_argument("--save-dir", help="save each clip's per-frame prediction-vs-truth table here")
+ap.add_argument("--data-root", default=data_root(), help="dataset folder (default <repo>/datasets); clips are in <data root>/clips")
 ap.add_argument("clips", nargs="*")
 a = ap.parse_args()
 
@@ -38,8 +42,8 @@ mb.estimate_car_scale = lambda *x, **k: _scale(*x, **{**k, "box_overshoot": a.bo
 motion = "local_flow" if a.config == "local_flow" else "homography"
 
 rows = []
-for c in a.clips or sorted(os.path.basename(d) for d in glob.glob("datasets/clips/2025_*")):
-    d = f"datasets/clips/{c}"; truth = open(f"{d}/{c}_gt.csv").read()
+for c in a.clips or sorted(os.path.basename(d) for d in glob.glob(os.path.join(a.data_root, "clips", "2025_*"))):
+    d = os.path.join(a.data_root, "clips", c); truth = open(f"{d}/{c}_gt.csv").read()
     parts, seconds = [], 0.0
     for pin in PAIRS.get(c, [""]) if a.model == "yolo_gp" else [""]:
         r = commander.analyze_video(f"{d}/{c}.mov", {"max_seconds": 20, "models": [a.model], "motion": motion,
